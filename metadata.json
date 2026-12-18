@@ -1,0 +1,6 @@
+{
+  "name": "Diagnóstico de Madurez de Datos de Flota — Itiers",
+  "description": "Evaluación rápida de 10 preguntas para medir la madurez de datos, el control operativo y el costo medido de una flota, con panel en vivo para presentador.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
