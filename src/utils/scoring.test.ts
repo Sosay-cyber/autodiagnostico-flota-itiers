@@ -2,6 +2,7 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import {
   calculateScore,
+  computeQuestionAverages,
   computeRoomSummary,
   generateDemoRecords,
   getMaturityLevel,
@@ -66,6 +67,40 @@ test("computeRoomSummary computes count, average, and rounded percentages", () =
   assert.equal(summary.distribution[2].count, 4); // 18, 20, 21, 24
   assert.equal(summary.distribution[3].count, 2); // 26, 29
   assert.ok(summary.averageScore > 14 && summary.averageScore < 18);
+});
+
+test("computeQuestionAverages calculates averages and marks exactly two lowest questions", () => {
+  const empty = computeQuestionAverages([]);
+  assert.equal(empty.length, 10);
+  assert.equal(empty.filter((q) => q.isLowest).length, 0);
+
+  const records = [
+    {
+      sessionId: "a",
+      timestamp: "2026-12-22T12:00:00.000Z",
+      answers: [3, 2, 0, 2, 1, 2, 2, 2, 2, 0] as AnswerValue[],
+      score: 16,
+      level: 2 as const,
+      levelName: "Datos a mano",
+    },
+    {
+      sessionId: "b",
+      timestamp: "2026-12-22T12:01:00.000Z",
+      answers: [3, 2, 1, 2, 1, 3, 2, 2, 2, 0] as AnswerValue[],
+      score: 18,
+      level: 3 as const,
+      levelName: "Datos controlados",
+    },
+  ];
+
+  const avgs = computeQuestionAverages(records);
+  assert.equal(avgs.length, 10);
+  assert.equal(avgs[0].average, 3);
+  assert.equal(avgs[2].average, 0.5);
+  assert.equal(avgs[9].average, 0);
+
+  const lowestIds = avgs.filter((q) => q.isLowest).map((q) => q.id).sort((a, b) => a - b);
+  assert.deepEqual(lowestIds, [3, 10]);
 });
 
 test("validateContactForm validates required company, valid email, and optional units", () => {

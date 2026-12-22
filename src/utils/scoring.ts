@@ -1,10 +1,11 @@
-import { MATURITY_LEVELS, TOTAL_QUESTIONS } from "../data/assessment";
+import { MATURITY_LEVELS, QUESTIONS, TOTAL_QUESTIONS } from "../data/assessment";
 import type {
   AnswerValue,
   ContactValidationResult,
   DiagnosticRecord,
   LevelDistributionItem,
   MaturityLevelDefinition,
+  QuestionAverageItem,
   RoomSummary,
 } from "../types";
 
@@ -68,6 +69,57 @@ export function computeRoomSummary(records: ReadonlyArray<DiagnosticRecord>): Ro
     distribution,
     demoCount,
   };
+}
+
+export function computeQuestionAverages(
+  records: ReadonlyArray<DiagnosticRecord>,
+): QuestionAverageItem[] {
+  const rawStats = QUESTIONS.map((question, index) => {
+    let sum = 0;
+    let answeredCount = 0;
+    for (const record of records) {
+      const value = record.answers[index];
+      if (typeof value === "number" && value >= 0 && value <= 3) {
+        sum += value;
+        answeredCount += 1;
+      }
+    }
+    const rawAverage = answeredCount > 0 ? sum / answeredCount : 0;
+    return {
+      id: question.id,
+      shortLabel: `P${question.id}`,
+      text: question.text,
+      rawAverage,
+      average: Math.round(rawAverage * 10) / 10,
+      answeredCount,
+    };
+  });
+
+  const hasResponses = rawStats.some((item) => item.answeredCount > 0);
+  const lowestIds = new Set<number>();
+
+  if (hasResponses) {
+    const ranked = [...rawStats]
+      .filter((item) => item.answeredCount > 0)
+      .sort((a, b) => {
+        if (a.rawAverage !== b.rawAverage) {
+          return a.rawAverage - b.rawAverage;
+        }
+        return a.id - b.id;
+      });
+    for (const item of ranked.slice(0, 2)) {
+      lowestIds.add(item.id);
+    }
+  }
+
+  return rawStats.map((item) => ({
+    id: item.id,
+    shortLabel: item.shortLabel,
+    text: item.text,
+    average: item.average,
+    answeredCount: item.answeredCount,
+    isLowest: lowestIds.has(item.id),
+  }));
 }
 
 export function validateContactForm(input: {

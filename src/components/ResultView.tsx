@@ -300,11 +300,30 @@ export function ResultView({
                         ? "Enviando..."
                         : "Enviar diagnóstico a mi mail"}
                     </button>
+                    <p className="mt-3 text-xs text-[#4D4D4D]/70 text-center leading-relaxed">
+                      Al enviar tus datos aceptás que Itiers te contacte por
+                      este diagnóstico.
+                    </p>
                   </div>
                 </form>
               </>
             )}
           </section>
+
+          <p className="mt-6 text-center text-sm sm:text-base text-[#4D4D4D] leading-relaxed">
+            Si querés, revisamos juntos tu resultado en una reunión de 20
+            minutos.{" "}
+            <a
+              href={`https://wa.me/5492617639255?text=${encodeURIComponent(
+                `Hola Sonia, completé el Autodiagnóstico de Madurez de Datos de Flota${record.company ? ` de ${record.company}` : ""} (Nivel ${levelDef.level}: ${levelDef.name}, ${record.score}/30). ¿Podemos coordinar una reunión de 20 minutos para revisar el resultado?`,
+              )}`}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="font-semibold text-[#FF4F00] hover:underline whitespace-nowrap"
+            >
+              Coordinar por WhatsApp
+            </a>
+          </p>
         </section>
       </main>
 

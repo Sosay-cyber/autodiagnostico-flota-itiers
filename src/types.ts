@@ -52,6 +52,15 @@ export interface LevelDistributionItem {
   barColor: string;
 }
 
+export interface QuestionAverageItem {
+  id: number;
+  shortLabel: string;
+  text: string;
+  average: number;
+  answeredCount: number;
+  isLowest: boolean;
+}
+
 export interface RoomSummary {
   totalParticipants: number;
   averageScore: number;
